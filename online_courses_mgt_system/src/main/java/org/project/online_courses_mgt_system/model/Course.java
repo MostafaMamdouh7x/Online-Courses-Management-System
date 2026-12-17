@@ -16,9 +16,7 @@ public class Course {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     Long id;
     String title;
-    @NotNull
     Integer hours;
-    @NotNull
     Integer price;
 
     @ManyToOne

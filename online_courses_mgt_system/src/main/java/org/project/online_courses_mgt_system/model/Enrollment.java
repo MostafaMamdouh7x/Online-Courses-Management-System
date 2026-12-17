@@ -18,17 +18,14 @@ public class Enrollment {
     private Long id;
 
     Date enrolled_on;
-    @NotNull
     Integer progress;
 
     @OneToOne
     @JoinColumn(name = "student_id")
-    @NotNull
     private Student student;
 
     @OneToOne
     @JoinColumn(name = "course_id")
-    @NotNull
     private Course course;
 
 }
