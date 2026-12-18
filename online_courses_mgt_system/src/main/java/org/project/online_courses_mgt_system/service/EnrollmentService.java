@@ -2,6 +2,8 @@ package org.project.online_courses_mgt_system.service;
 
 import lombok.RequiredArgsConstructor;
 import org.project.online_courses_mgt_system.dto.EnrollmentDto;
+import org.project.online_courses_mgt_system.exception.BusinessLogicException;
+import org.project.online_courses_mgt_system.exception.NotFoundException;
 import org.project.online_courses_mgt_system.mapper.EnrollmentMapper;
 import org.project.online_courses_mgt_system.model.Course;
 import org.project.online_courses_mgt_system.model.Enrollment;
@@ -26,7 +28,7 @@ public class EnrollmentService {
     private final EnrollmentMapper enrollmentMapper;
     public EnrollmentDto getEnrollmentById(Long id){
            Optional<Enrollment> enrollment= enrollmentJPARepository.findById(id);
-           return enrollmentMapper.toDTO(enrollment.orElseThrow(()->new RuntimeException("enrollment not found")));
+           return enrollmentMapper.toDTO(enrollment.orElseThrow(()->new NotFoundException("enrollment not found")));
     }
 
     public List<EnrollmentDto> getAllEnrollments(){
@@ -37,25 +39,27 @@ public class EnrollmentService {
     public void addEnrollment(EnrollmentDto enrollmentDto){
         boolean isExistEnrollment = enrollmentJPARepository.existsByCourseIdAndStudentId(enrollmentDto.getCourseId(),enrollmentDto.getStudentId());
         if(isExistEnrollment){
-            throw new RuntimeException("enrollment already exists");
+            throw new BusinessLogicException("enrollment already exists");
         }
         enrollmentDto.setEnrolled_on(new Date());
-        Student student = studentJPARepository.findById(enrollmentDto.getStudentId()).orElseThrow(() -> new RuntimeException("student not found"));
-        Course course   = courseJPARepository.findById(enrollmentDto.getCourseId()).orElseThrow(() -> new RuntimeException("course not found"));
+        enrollmentDto.setProgress(0);
+        Student student = studentJPARepository.findById(enrollmentDto.getStudentId()).orElseThrow(() -> new NotFoundException("student not found"));
+        Course course   = courseJPARepository.findById(enrollmentDto.getCourseId()).orElseThrow(() -> new NotFoundException("course not found"));
         Enrollment enrollment = enrollmentMapper.toEntity(enrollmentDto,student,course);
         enrollmentJPARepository.save(enrollment);
     }
 
     public void deleteEnrollment(Long id){
+        Enrollment enrollment = enrollmentJPARepository.findById(id).orElseThrow(() -> new NotFoundException("enrollment not found"));
         enrollmentJPARepository.deleteById(id);
     }
    public void updateEnrollment(Long id,EnrollmentDto enrollmentDto){
-       Enrollment enrollment = enrollmentJPARepository.findById(id).orElseThrow(() -> new RuntimeException("enrollment not found"));
+       Enrollment enrollment = enrollmentJPARepository.findById(id).orElseThrow(() -> new NotFoundException("enrollment not found"));
        if(enrollmentDto.getProgress()<enrollment.getProgress()){
-            throw  new RuntimeException(" progress can't be decreased");
+            throw  new BusinessLogicException(" progress can't be decreased");
         }
-       Student student = studentJPARepository.findById(enrollmentDto.getStudentId()).orElseThrow(() -> new RuntimeException("student not found"));
-       Course course   = courseJPARepository.findById(enrollmentDto.getCourseId()).orElseThrow(() -> new RuntimeException("course not found"));
+       Student student = studentJPARepository.findById(enrollmentDto.getStudentId()).orElseThrow(() -> new NotFoundException("student not found"));
+       Course course   = courseJPARepository.findById(enrollmentDto.getCourseId()).orElseThrow(() -> new NotFoundException("course not found"));
        Enrollment updatedEnrollment = enrollmentMapper.toEntity(enrollmentDto,student,course);
 
        updatedEnrollment.setId(id);

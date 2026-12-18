@@ -37,7 +37,7 @@ public class EnrollmentController {
         return  ResponseEntity.status(HttpStatus.NO_CONTENT).build();
     }
 
-    @PutMapping("/{id}")
+    @PutMapping("/{id}/progress")
     public ResponseEntity<Void> updateEnrollmentById(@PathVariable("id") Long id, @RequestBody EnrollmentDto enrollmentDto){
         enrollmentService.updateEnrollment(id, enrollmentDto);
         return  ResponseEntity.status(HttpStatus.NO_CONTENT).build();

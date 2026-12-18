@@ -3,14 +3,14 @@ package org.project.online_courses_mgt_system.service;
 
 import lombok.RequiredArgsConstructor;
 import org.project.online_courses_mgt_system.dto.CourseDto;
+import org.project.online_courses_mgt_system.exception.BusinessLogicException;
+import org.project.online_courses_mgt_system.exception.NotFoundException;
 import org.project.online_courses_mgt_system.mapper.CourseMapper;
 import org.project.online_courses_mgt_system.model.Course;
 import org.project.online_courses_mgt_system.model.Instructor;
 import org.project.online_courses_mgt_system.repository.CourseRepository;
 import org.project.online_courses_mgt_system.repository.InstructorRepository;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
-import org.springframework.web.server.ResponseStatusException;
 import org.springframework.dao.DataIntegrityViolationException;
 
 import java.util.List;
@@ -27,21 +27,13 @@ public class CourseService {
 
         Instructor instructor = instructorRepository
                 .findById(courseDto.getInstructorId())
-                .orElseThrow(() ->
-                        new ResponseStatusException(
-                                HttpStatus.NOT_FOUND,
-                                "Instructor not found"
-                        )
-                );
+                .orElseThrow(() -> new NotFoundException("Instructor not found"));
 
         long coursesCount = courseRepository
                 .countByInstructor_Id(instructor.getId());
 
         if (coursesCount >= 5) {
-            throw new ResponseStatusException(
-                    HttpStatus.CONFLICT,
-                    "Instructor cannot have more than 5 courses"
-            );
+            throw new BusinessLogicException("Instructor cannot have more than 5 courses");
         }
 
         Course course = courseMapper.toEntity(courseDto, instructor);
@@ -62,12 +54,7 @@ public class CourseService {
     public CourseDto getCourseById(Long id) {
 
         Course course = courseRepository.findById(id)
-                .orElseThrow(() ->
-                        new ResponseStatusException(
-                                HttpStatus.NOT_FOUND,
-                                "Course not found"
-                        )
-                );
+                .orElseThrow(() -> new NotFoundException("Course not found"));
 
         return courseMapper.toDTO(course, 0L);
     }
@@ -75,21 +62,11 @@ public class CourseService {
     public CourseDto updateCourse(Long id, CourseDto courseDto) {
 
         Course course = courseRepository.findById(id)
-                .orElseThrow(() ->
-                        new ResponseStatusException(
-                                HttpStatus.NOT_FOUND,
-                                "Course not found"
-                        )
-                );
+                .orElseThrow(() -> new NotFoundException("Course not found"));
 
         Instructor instructor = instructorRepository
                 .findById(courseDto.getInstructorId())
-                .orElseThrow(() ->
-                        new ResponseStatusException(
-                                HttpStatus.NOT_FOUND,
-                                "Instructor not found"
-                        )
-                );
+                .orElseThrow(() -> new NotFoundException("Instructor not found"));
 
         if (!course.getInstructor().getId().equals(instructor.getId())) {
 
@@ -97,10 +74,7 @@ public class CourseService {
                     .countByInstructor_Id(instructor.getId());
 
             if (coursesCount >= 5) {
-                throw new ResponseStatusException(
-                        HttpStatus.CONFLICT,
-                        "Instructor cannot have more than 5 courses"
-                );
+                throw new BusinessLogicException("Instructor cannot have more than 5 courses");
             }
         }
 
@@ -116,22 +90,14 @@ public class CourseService {
 
     public void deleteCourse(Long id) {
         Course course = courseRepository.findById(id)
-                .orElseThrow(() ->
-                        new ResponseStatusException(
-                                HttpStatus.NOT_FOUND,
-                                "Course not found"
-                        )
-                );
+                .orElseThrow(() -> new NotFoundException("Course not found"));
 
         try {
             courseRepository.delete(course);
             courseRepository.flush();
 
         } catch (DataIntegrityViolationException ex) {
-            throw new ResponseStatusException(
-                    HttpStatus.CONFLICT,
-                    "Cannot delete course because students are enrolled in it"
-            );
+            throw new BusinessLogicException("Cannot delete course because students are enrolled in it");
         }
     }
 }

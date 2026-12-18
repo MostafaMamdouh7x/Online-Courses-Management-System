@@ -4,9 +4,11 @@ import org.project.online_courses_mgt_system.dto.EnrollmentDto;
 import org.project.online_courses_mgt_system.model.Course;
 import org.project.online_courses_mgt_system.model.Enrollment;
 import org.project.online_courses_mgt_system.model.Student;
+import org.springframework.stereotype.Component;
 
+@Component
 public class EnrollmentMapper {
-    public static Enrollment toEntity(
+    public  Enrollment toEntity(
             EnrollmentDto dto,
             Student student,
             Course course) {
@@ -19,7 +21,7 @@ public class EnrollmentMapper {
                 .build();
     }
 
-    public static EnrollmentDto toDTO(Enrollment enrollment) {
+    public  EnrollmentDto toDTO(Enrollment enrollment) {
 
         return EnrollmentDto.builder()
                 .id(enrollment.getId())

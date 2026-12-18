@@ -2,9 +2,11 @@ package org.project.online_courses_mgt_system.mapper;
 
 import org.project.online_courses_mgt_system.dto.InstructorDto;
 import org.project.online_courses_mgt_system.model.Instructor;
+import org.springframework.stereotype.Component;
 
+@Component
 public class InstructorMapper {
-    public static Instructor toEntity(InstructorDto dto) {
+    public  Instructor toEntity(InstructorDto dto) {
 
         return Instructor.builder()
                 .name(dto.getName())
@@ -12,7 +14,7 @@ public class InstructorMapper {
                 .build();
     }
 
-    public static InstructorDto toDTO(Instructor instructor) {
+    public  InstructorDto toDTO(Instructor instructor) {
 
         return InstructorDto.builder()
                 .id(instructor.getId())
