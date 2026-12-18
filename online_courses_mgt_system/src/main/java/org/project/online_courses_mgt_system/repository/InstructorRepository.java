@@ -18,15 +18,8 @@ public interface InstructorRepository extends JpaRepository<Instructor, Long> {
         public InstructorService(InstructorRepository instructorRepository) {
             this.instructorRepository = instructorRepository;
         }
-
-        public List<InstructorDto> getAll() {
-            List<Instructor> instructors = instructorRepository.findAll();
-            List<InstructorDto> result = new ArrayList<>();
-            for (Instructor i : instructors) {
-                result.add(InstructorMapper.toDTO(i));
-            }
-            return result;
-        }
     }
-
 }
+
+
+

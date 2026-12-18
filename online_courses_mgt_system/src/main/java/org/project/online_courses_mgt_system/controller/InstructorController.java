@@ -1,7 +1,6 @@
 package org.project.online_courses_mgt_system.controller;
 
 import org.project.online_courses_mgt_system.dto.InstructorDto;
-import org.project.online_courses_mgt_system.service.InstructorService;
 
 import org.springframework.web.bind.annotation.*;
 
