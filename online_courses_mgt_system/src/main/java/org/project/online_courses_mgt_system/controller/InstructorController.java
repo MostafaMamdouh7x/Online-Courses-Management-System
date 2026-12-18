@@ -19,11 +19,13 @@ public class InstructorController {
     }
 
     @GetMapping
+    @ResponseStatus(HttpStatus.OK)
     public List<InstructorDto> getAll() {
         return instructorService.getAll();
     }
 
     @GetMapping("/{id}")
+    @ResponseStatus(HttpStatus.OK)
     public InstructorDto getById(@PathVariable Long id) {
         return instructorService.getById(id);
     }
@@ -35,6 +37,7 @@ public class InstructorController {
     }
 
     @PutMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
     public InstructorDto update(@PathVariable Long id, @Valid @RequestBody InstructorDto dto) {
         return instructorService.update(id, dto);
     }
