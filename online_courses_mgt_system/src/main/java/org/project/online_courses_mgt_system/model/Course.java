@@ -1,7 +1,6 @@
 package org.project.online_courses_mgt_system.model;
 
 import jakarta.persistence.*;
-import jakarta.validation.constraints.NotNull;
 import lombok.*;
 
 @Entity
@@ -12,16 +11,21 @@ import lombok.*;
 @AllArgsConstructor
 @Builder
 public class Course {
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    Long id;
-    String title;
-    Integer hours;
-    Integer price;
+    private Long id;
 
-    @ManyToOne
-    @JoinColumn(name = "instructor_id")
+    @Column(nullable = false)
+    private String title;
+
+    @Column(nullable = false)
+    private Integer hours;
+
+    @Column(nullable = false)
+    private Integer price;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "instructor_id", nullable = false)
     private Instructor instructor;
-
-
 }
